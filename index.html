@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3eadb" />
+    <meta name="description" content="لوحة تشغيل عربية للتحكم بستة سيرفوهات الذراع الروبوتية." />
+    <title>ذراع | لوحة تحكم الروبوت</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/camera.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="ذراع - الرئيسية">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none"><path d="M11 37h26M15 34l4-11 9-5 7 6-4 10M19 23l-5-7 4-5 8 4-3 5M28 18l6-8 5 2-1 8-7 2M32 30l7 3-1 5-8-1" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="23" r="2.4" fill="currentColor"/><circle cx="28" cy="18" r="2.4" fill="currentColor"/></svg>
+          </span>
+          <span class="brand-copy"><strong>ذراع</strong><small>مركز تشغيل الروبوت</small></span>
+        </a>
+        <div class="topbar-meta">
+          <span class="device-label"><span class="tiny-dot"></span> ESP32 · PCA9685</span>
+          <span class="connection-pill" id="connectionPill" data-state="offline"><span class="status-dot"></span><span id="connectionLabel">غير متصل</span></span>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> وحدة تحكم الحركة <span class="eyebrow-line"></span></div>
+            <h1>كل مفصل، <em>بحركته.</em></h1>
+            <p class="intro-copy">اضبط زوايا الذراع بدقة، خطوة بخطوة.</p>
+          </div>
+          <div class="arm-status-card" aria-label="عدد المفاصل">
+            <span class="status-card-icon" aria-hidden="true">6</span>
+            <span><strong>مفاصل مستقلة</strong><small>تتحكم بها من مكان واحد</small></span>
+          </div>
+        </section>
+
+        <section class="connection-card" aria-labelledby="connectTitle">
+          <div class="connection-heading">
+            <div class="heading-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5a12 12 0 0 1 16 0M7.5 13a7 7 0 0 1 9 0M10.5 16.5a2.5 2.5 0 0 1 3 0M12 20h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div><h2 id="connectTitle">الاتصال بالجهاز</h2><p>اكتب عنوان ESP32 على شبكة الـWi‑Fi نفسها.</p></div>
+          </div>
+          <form class="connect-form" id="connectForm">
+            <label class="sr-only" for="deviceAddress">عنوان ESP32</label>
+            <span class="input-prefix" aria-hidden="true">http://</span>
+            <input id="deviceAddress" type="text" inputmode="url" autocomplete="url" placeholder="192.168.1.50" aria-describedby="addressHint" />
+            <button class="button button-primary" id="connectButton" type="submit"><span>اتصال بالجهاز</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </form>
+          <div class="connection-foot"><span class="field-hint" id="addressHint">مثال: 192.168.1.50 أو عنوان الجهاز على الشبكة.</span><span class="connect-message" id="connectMessage" role="status" aria-live="polite">أدخل عنوان الجهاز للبدء.</span></div>
+        </section>
+
+        <section class="camera-section" aria-labelledby="cameraTitle">
+          <div class="section-heading camera-heading">
+            <div><div class="section-kicker">تحكم بالإيماءة</div><h2 id="cameraTitle">الكاميرا وتتبع اليد</h2></div>
+            <span class="vision-state" id="visionState" data-state="idle"><span class="vision-dot"></span><span id="visionStateText">متوقف</span></span>
+          </div>
+          <div class="camera-card">
+            <div class="camera-preview" id="cameraPreview">
+              <video id="handVideo" autoplay muted playsinline></video>
+              <canvas id="handCanvas" aria-hidden="true"></canvas>
+              <div class="camera-placeholder" id="cameraPlaceholder"><span class="camera-glyph" aria-hidden="true">⌕</span><strong>الكاميرا متوقفة</strong><small>ابدأ التتبع بعد تشغيل الوسيط المحلي والاتصال بالذراع.</small></div>
+              <span class="tracking-badge" id="trackingBadge">MediaPipe · Hand Landmarks</span>
+            </div>
+            <div class="camera-side">
+              <div class="camera-copy"><span class="camera-overline">خريطة الحركة</span><h3>يدك تقود الذراع</h3><p>حركة الكف تضبط القاعدة والكتف، انثناء السبابة يحرك القناتين 2 و3 معًا، وتقارب الإبهام والسبابة يقفل القبّاضة.</p></div>
+              <div class="gesture-map">
+                <div><span class="gesture-icon">↔</span><span><b>موضع الكف</b><small>يمين/يسار: القاعدة · أعلى/أسفل: الكتف</small></span></div>
+                <div><span class="gesture-icon">☝</span><span><b>انثناء السبابة</b><small>قناتا PCA9685 رقم 2 و3 تتحركان معًا</small></span></div>
+                <div><span class="gesture-icon">⊂</span><span><b>قرصة الإبهام والسبابة</b><small>تقاربهما يغلق القبّاضة، وإبعادهما يفتحها</small></span></div>
+              </div>
+              <div class="camera-actions">
+                <button class="button button-primary" id="cameraStart" type="button">ابدأ التحكم بالكاميرا</button>
+                <button class="button camera-stop" id="cameraStop" type="button" disabled>إيقاف</button>
+              </div>
+              <p class="camera-message" id="cameraMessage" role="status" aria-live="polite">المعالجة تتم في المتصفح. استخدم الصفحة المحلية على الكمبيوتر حتى تعمل الكاميرا بأمان.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="controls-section" aria-labelledby="controlsTitle">
+          <div class="section-heading">
+            <div><div class="section-kicker">ضبط يدوي</div><h2 id="controlsTitle">حركة المفاصل</h2></div>
+            <div class="unit-note"><span class="degree-mark">°</span> زاوية الدوران</div>
+          </div>
+          <div class="servo-list" id="servoList"></div>
+        </section>
+
+        <section class="quick-actions" aria-labelledby="actionsTitle">
+          <div class="actions-copy"><span class="action-overline">أوامر سريعة</span><h2 id="actionsTitle">حركة جاهزة</h2><p>إرجاع الذراع أو تشغيل القبّاضة.</p></div>
+          <div class="action-buttons">
+            <button class="button button-home" type="button" data-action="home"><span class="action-symbol" aria-hidden="true">⌂</span> وضع البداية <small>90°</small></button>
+            <span class="button-divider" aria-hidden="true"></span>
+            <button class="button button-secondary" type="button" data-action="open"><span class="gripper-icon" aria-hidden="true">↔</span> فتح القبّاضة</button>
+            <button class="button button-close" type="button" data-action="close"><span class="gripper-icon" aria-hidden="true">⇥</span> إغلاق القبّاضة</button>
+          </div>
+        </section>
+
+        <aside class="notice-card" aria-label="ملاحظة التوصيل">
+          <span class="notice-mark" aria-hidden="true">i</span>
+          <p><strong>تشغيل الكاميرا يحتاج صفحة آمنة.</strong> افتح الواجهة عبر `http://127.0.0.1:8765` باستخدام الوسيط المرفق؛ المتصفح يعامل localhost كأصل آمن للكاميرا، والوسيط يمرر أوامر Wi‑Fi إلى ESP32. الموقع السحابي أو صفحة ESP32 وحدهما لا يغنيان عن الوسيط المحلي.</p>
+        </aside>
+      </main>
+
+      <footer class="footer"><span>ذراع <span class="footer-separator">/</span> لوحة تحكم الحركة</span><span>ESP32 + PCA9685 <span class="footer-separator">·</span> 6 محاور</span></footer>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
